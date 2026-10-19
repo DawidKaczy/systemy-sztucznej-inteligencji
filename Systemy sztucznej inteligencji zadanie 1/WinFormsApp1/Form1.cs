@@ -107,17 +107,142 @@ namespace WinFormsApp1
         {
 
         }
-
         private void buttonStart_Click(object sender, EventArgs e)
         {
-            if (probki.Count < 2)
+            if (probki.Count == 0)
             {
                 MessageBox.Show("Najpierw wczytaj plik CSV.");
                 return;
             }
 
-            double d = Odleglosc(probki[0].X1, probki[0].X2, probki[1].X1, probki[1].X2);
-            MessageBox.Show("Odleg³o?æ miêdzy pierwsz¹ i drug¹ próbk¹: " + d.ToString(CultureInfo.InvariantCulture));
+            int k = (int)numericLiczbaGrup.Value;
+            if (k > probki.Count)
+            {
+                MessageBox.Show("Liczba grup nie moze byc wieksza niz liczba probek.");
+                return;
+            }
+
+            int ileIteracji = 100;
+            Random rnd = new Random();
+
+            // 1. losowe, rozne probki jako srodki grup
+            List<int> wylosowane = new List<int>();
+            while (wylosowane.Count < k)
+            {
+                int indeks = rnd.Next(probki.Count);
+                if (wylosowane.Contains(indeks) == false)
+                {
+                    wylosowane.Add(indeks);
+                }
+            }
+
+            List<(double X1, double X2)> srodki = new List<(double X1, double X2)>();
+            for (int j = 0; j < k; j++)
+            {
+                srodki.Add(probki[wylosowane[j]]);
+            }
+
+            // numer grupy dla kazdej probki
+            int[] grupa = new int[probki.Count];
+
+            for (int iter = 1; iter <= ileIteracji; iter++)
+            {
+                // 2. przypisz probke do najblizszego srodka
+                for (int s = 0; s < probki.Count; s++)
+                {
+                    int najblizsza = 0;
+                    double najmniejsza = Odleglosc(probki[s].X1, probki[s].X2, srodki[0].X1, srodki[0].X2);
+
+                    for (int j = 1; j < k; j++)
+                    {
+                        double d = Odleglosc(probki[s].X1, probki[s].X2, srodki[j].X1, srodki[j].X2);
+                        if (d < najmniejsza)
+                        {
+                            najmniejsza = d;
+                            najblizsza = j;
+                        }
+                    }
+
+                    grupa[s] = najblizsza;
+                }
+
+                // 3. nowy srodek = srednia probek w grupie
+                for (int j = 0; j < k; j++)
+                {
+                    double sumaX1 = 0;
+                    double sumaX2 = 0;
+                    int ile = 0;
+
+                    for (int s = 0; s < probki.Count; s++)
+                    {
+                        if (grupa[s] == j)
+                        {
+                            sumaX1 = sumaX1 + probki[s].X1;
+                            sumaX2 = sumaX2 + probki[s].X2;
+                            ile = ile + 1;
+                        }
+                    }
+
+                    if (ile == 0)
+                    {
+                        continue;
+                    }
+
+                    srodki[j] = (sumaX1 / ile, sumaX2 / ile);
+                }
+            }
+
+            string tekst = "";
+            for (int j = 0; j < k; j++)
+            {
+                tekst = tekst + "Grupa " + (j + 1) + ": ("
+                    + srodki[j].X1.ToString(CultureInfo.InvariantCulture) + ", "
+                    + srodki[j].X2.ToString(CultureInfo.InvariantCulture) + ")\n";
+            }
+
+            // Zapis do pliku csv
+            DirectoryInfo katalog = new DirectoryInfo(AppContext.BaseDirectory);
+            while (katalog != null && katalog.GetFiles("*.sln").Length == 0)
+            {
+                katalog = katalog.Parent;
+            }
+
+            string start = AppContext.BaseDirectory;
+            if (katalog != null)
+            {
+                start = katalog.FullName;
+            }
+
+            string folder = Path.Combine(start, "wyniki");
+
+            Directory.CreateDirectory(folder);
+
+            foreach (string stary in Directory.GetFiles(folder, "*.csv"))
+            {
+                File.Delete(stary);
+            }
+
+            for (int j = 0; j < k; j++)
+            {
+                List<string> linie = new List<string>();
+
+                for (int s = 0; s < probki.Count; s++)
+                {
+                    if (grupa[s] == j)
+                    {
+                        linie.Add(
+                            probki[s].X1.ToString(CultureInfo.InvariantCulture) + "," +
+                            probki[s].X2.ToString(CultureInfo.InvariantCulture));
+                    }
+                }
+
+                string plik = Path.Combine(folder, "grupa" + (j + 1) + ".csv");
+                File.WriteAllLines(plik, linie);
+            }
+
+
+
+            MessageBox.Show(tekst);
         }
     }
 }
