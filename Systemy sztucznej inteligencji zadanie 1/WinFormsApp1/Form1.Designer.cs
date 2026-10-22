@@ -28,115 +28,129 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.label1 = new System.Windows.Forms.Label();
-            this.numericLiczbaGrup = new System.Windows.Forms.NumericUpDown();
-            this.buttonWczytaj = new System.Windows.Forms.Button();
-            this.labelPlik = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
-            this.comboMiara = new System.Windows.Forms.ComboBox();
-            this.buttonStart = new System.Windows.Forms.Button();
-            ((System.ComponentModel.ISupportInitialize)(this.numericLiczbaGrup)).BeginInit();
-            this.SuspendLayout();
+            label1 = new Label();
+            numericLiczbaGrup = new NumericUpDown();
+            buttonWczytaj = new Button();
+            labelPlik = new Label();
+            label2 = new Label();
+            comboMiara = new ComboBox();
+            buttonStart = new Button();
+            picturePrzed = new PictureBox();
+            picturePo = new PictureBox();
+            ((System.ComponentModel.ISupportInitialize)numericLiczbaGrup).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)picturePrzed).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)picturePo).BeginInit();
+            SuspendLayout();
             // 
             // label1
             // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(131, 84);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(85, 15);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "Liczba grup (k)";
+            label1.AutoSize = true;
+            label1.Location = new Point(398, 26);
+            label1.Name = "label1";
+            label1.Size = new Size(85, 15);
+            label1.TabIndex = 0;
+            label1.Text = "Liczba grup (k)";
             // 
             // numericLiczbaGrup
             // 
-            this.numericLiczbaGrup.Location = new System.Drawing.Point(131, 102);
-            this.numericLiczbaGrup.Maximum = new decimal(new int[] {
-            20,
-            0,
-            0,
-            0});
-            this.numericLiczbaGrup.Minimum = new decimal(new int[] {
-            1,
-            0,
-            0,
-            0});
-            this.numericLiczbaGrup.Name = "numericLiczbaGrup";
-            this.numericLiczbaGrup.Size = new System.Drawing.Size(140, 23);
-            this.numericLiczbaGrup.TabIndex = 1;
-            this.numericLiczbaGrup.Value = new decimal(new int[] {
-            2,
-            0,
-            0,
-            0});
-            this.numericLiczbaGrup.ValueChanged += new System.EventHandler(this.numericLiczbaGrup_ValueChanged);
+            numericLiczbaGrup.Location = new Point(398, 44);
+            numericLiczbaGrup.Maximum = new decimal(new int[] { 20, 0, 0, 0 });
+            numericLiczbaGrup.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numericLiczbaGrup.Name = "numericLiczbaGrup";
+            numericLiczbaGrup.Size = new Size(140, 23);
+            numericLiczbaGrup.TabIndex = 1;
+            numericLiczbaGrup.Value = new decimal(new int[] { 2, 0, 0, 0 });
+            numericLiczbaGrup.ValueChanged += numericLiczbaGrup_ValueChanged;
             // 
             // buttonWczytaj
             // 
-            this.buttonWczytaj.Location = new System.Drawing.Point(131, 168);
-            this.buttonWczytaj.Name = "buttonWczytaj";
-            this.buttonWczytaj.Size = new System.Drawing.Size(140, 23);
-            this.buttonWczytaj.TabIndex = 2;
-            this.buttonWczytaj.Text = "Wczytaj plik csv";
-            this.buttonWczytaj.UseVisualStyleBackColor = true;
-            this.buttonWczytaj.Click += new System.EventHandler(this.buttonWczytaj_Click);
+            buttonWczytaj.Location = new Point(398, 110);
+            buttonWczytaj.Name = "buttonWczytaj";
+            buttonWczytaj.Size = new Size(140, 23);
+            buttonWczytaj.TabIndex = 2;
+            buttonWczytaj.Text = "Wczytaj plik csv";
+            buttonWczytaj.UseVisualStyleBackColor = true;
+            buttonWczytaj.Click += buttonWczytaj_Click;
             // 
             // labelPlik
             // 
-            this.labelPlik.AutoSize = true;
-            this.labelPlik.BackColor = System.Drawing.Color.Transparent;
-            this.labelPlik.ForeColor = System.Drawing.Color.Red;
-            this.labelPlik.Location = new System.Drawing.Point(148, 194);
-            this.labelPlik.Name = "labelPlik";
-            this.labelPlik.Size = new System.Drawing.Size(107, 15);
-            this.labelPlik.TabIndex = 3;
-            this.labelPlik.Text = "Nie wczytano pliku";
-            this.labelPlik.Click += new System.EventHandler(this.labelPlik_Click);
+            labelPlik.AutoSize = true;
+            labelPlik.BackColor = Color.Transparent;
+            labelPlik.ForeColor = Color.Red;
+            labelPlik.Location = new Point(415, 136);
+            labelPlik.Name = "labelPlik";
+            labelPlik.Size = new Size(107, 15);
+            labelPlik.TabIndex = 3;
+            labelPlik.Text = "Nie wczytano pliku";
+            labelPlik.Click += labelPlik_Click;
             // 
             // label2
             // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(381, 84);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(94, 15);
-            this.label2.TabIndex = 4;
-            this.label2.Text = "Miara odległości";
-            this.label2.Click += new System.EventHandler(this.label2_Click);
+            label2.AutoSize = true;
+            label2.Location = new Point(648, 26);
+            label2.Name = "label2";
+            label2.Size = new Size(94, 15);
+            label2.TabIndex = 4;
+            label2.Text = "Miara odległości";
+            label2.Click += label2_Click;
             // 
             // comboMiara
             // 
-            this.comboMiara.FormattingEnabled = true;
-            this.comboMiara.Location = new System.Drawing.Point(381, 102);
-            this.comboMiara.Name = "comboMiara";
-            this.comboMiara.Size = new System.Drawing.Size(140, 23);
-            this.comboMiara.TabIndex = 5;
+            comboMiara.FormattingEnabled = true;
+            comboMiara.Location = new Point(648, 44);
+            comboMiara.Name = "comboMiara";
+            comboMiara.Size = new Size(140, 23);
+            comboMiara.TabIndex = 5;
             // 
             // buttonStart
             // 
-            this.buttonStart.Location = new System.Drawing.Point(381, 168);
-            this.buttonStart.Name = "buttonStart";
-            this.buttonStart.Size = new System.Drawing.Size(140, 23);
-            this.buttonStart.TabIndex = 6;
-            this.buttonStart.Text = "Start";
-            this.buttonStart.UseVisualStyleBackColor = true;
-            this.buttonStart.Click += new System.EventHandler(this.buttonStart_Click);
+            buttonStart.Location = new Point(648, 110);
+            buttonStart.Name = "buttonStart";
+            buttonStart.Size = new Size(140, 23);
+            buttonStart.TabIndex = 6;
+            buttonStart.Text = "Start";
+            buttonStart.UseVisualStyleBackColor = true;
+            buttonStart.Click += buttonStart_Click;
+            // 
+            // picturePrzed
+            // 
+            picturePrzed.BorderStyle = BorderStyle.FixedSingle;
+            picturePrzed.Location = new Point(12, 262);
+            picturePrzed.Name = "picturePrzed";
+            picturePrzed.Size = new Size(595, 395);
+            picturePrzed.TabIndex = 7;
+            picturePrzed.TabStop = false;
+            // 
+            // picturePo
+            // 
+            picturePo.BorderStyle = BorderStyle.FixedSingle;
+            picturePo.Location = new Point(613, 262);
+            picturePo.Name = "picturePo";
+            picturePo.Size = new Size(573, 395);
+            picturePo.TabIndex = 8;
+            picturePo.TabStop = false;
             // 
             // Form1
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Controls.Add(this.buttonStart);
-            this.Controls.Add(this.comboMiara);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.labelPlik);
-            this.Controls.Add(this.buttonWczytaj);
-            this.Controls.Add(this.numericLiczbaGrup);
-            this.Controls.Add(this.label1);
-            this.Name = "Form1";
-            this.Text = "Form1";
-            ((System.ComponentModel.ISupportInitialize)(this.numericLiczbaGrup)).EndInit();
-            this.ResumeLayout(false);
-            this.PerformLayout();
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(1198, 669);
+            Controls.Add(picturePo);
+            Controls.Add(picturePrzed);
+            Controls.Add(buttonStart);
+            Controls.Add(comboMiara);
+            Controls.Add(label2);
+            Controls.Add(labelPlik);
+            Controls.Add(buttonWczytaj);
+            Controls.Add(numericLiczbaGrup);
+            Controls.Add(label1);
+            Name = "Form1";
+            Text = "Form1";
+            ((System.ComponentModel.ISupportInitialize)numericLiczbaGrup).EndInit();
+            ((System.ComponentModel.ISupportInitialize)picturePrzed).EndInit();
+            ((System.ComponentModel.ISupportInitialize)picturePo).EndInit();
+            ResumeLayout(false);
+            PerformLayout();
 
         }
 
@@ -149,5 +163,7 @@
         private Label label2;
         private ComboBox comboMiara;
         private Button buttonStart;
+        private PictureBox picturePrzed;
+        private PictureBox picturePo;
     }
 }

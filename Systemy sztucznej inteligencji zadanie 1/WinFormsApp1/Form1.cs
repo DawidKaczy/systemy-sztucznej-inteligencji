@@ -1,9 +1,14 @@
 using System.Globalization;
+using System.Windows.Forms;
 
 namespace WinFormsApp1
 {
     public partial class Form1 : Form
     {
+        private int[] grupa = Array.Empty<int>();
+        private readonly List<(double X1, double X2)> srodki = new();
+        private bool jestWynik = false;
+
         // Tu program trzyma wczytane punkty (x1, x2)
         private readonly List<(double X1, double X2)> probki = new();
 
@@ -45,6 +50,11 @@ namespace WinFormsApp1
             comboMiara.Items.Add("Czebyszewa");
             comboMiara.Items.Add("Minkowskiego");
             comboMiara.SelectedIndex = 0; // od razu wybiera 1 z wybór z comba
+            picturePrzed.Paint += picturePrzed_Paint;
+            picturePo.Paint += picturePo_Paint;
+            jestWynik = false;
+            picturePrzed.Invalidate();
+            picturePo.Invalidate();
         }
 
 
@@ -125,7 +135,6 @@ namespace WinFormsApp1
             int ileIteracji = 100;
             Random rnd = new Random();
 
-            // 1. losowe, rozne probki jako srodki grup
             List<int> wylosowane = new List<int>();
             while (wylosowane.Count < k)
             {
@@ -136,14 +145,13 @@ namespace WinFormsApp1
                 }
             }
 
-            List<(double X1, double X2)> srodki = new List<(double X1, double X2)>();
+            srodki.Clear();
             for (int j = 0; j < k; j++)
             {
                 srodki.Add(probki[wylosowane[j]]);
             }
 
-            // numer grupy dla kazdej probki
-            int[] grupa = new int[probki.Count];
+            grupa = new int[probki.Count];
 
             for (int iter = 1; iter <= ileIteracji; iter++)
             {
@@ -242,7 +250,133 @@ namespace WinFormsApp1
 
 
 
+            jestWynik = true;
+            picturePrzed.Invalidate();
+            picturePo.Invalidate();
             MessageBox.Show(tekst);
+        }
+
+        private void Rysuj(Graphics g, int szer, int wys, string tytul, bool koloruj)
+        {
+            g.Clear(Color.White);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+
+            using var fontTytul = new Font("Segoe UI", 11, FontStyle.Bold);
+            using var fontOs = new Font("Segoe UI", 8);
+            using var pedzelTekst = new SolidBrush(Color.FromArgb(40, 40, 40));
+            using var pioroOs = new Pen(Color.Black, 1.5f);
+            using var pioroSiatka = new Pen(Color.FromArgb(225, 225, 225), 1);
+
+            var rozmiarTytulu = g.MeasureString(tytul, fontTytul);
+            g.DrawString(tytul, fontTytul, pedzelTekst, (szer - rozmiarTytulu.Width) / 2, 4);
+
+            if (probki.Count == 0)
+                return;
+
+            int lewo = 52;
+            int dol = 44;
+            int gora = 36;
+            int prawo = koloruj ? 120 : 18;
+
+            double minX = probki[0].X1, maxX = probki[0].X1;
+            double minY = probki[0].X2, maxY = probki[0].X2;
+            for (int s = 1; s < probki.Count; s++)
+            {
+                if (probki[s].X1 < minX) minX = probki[s].X1;
+                if (probki[s].X1 > maxX) maxX = probki[s].X1;
+                if (probki[s].X2 < minY) minY = probki[s].X2;
+                if (probki[s].X2 > maxY) maxY = probki[s].X2;
+            }
+
+            minX = minX - 0.3;
+            minY = minY - 0.3;
+            double zakresX = (maxX - minX) + 0.3;
+            double zakresY = (maxY - minY) + 0.3;
+            if (zakresX == 0) zakresX = 1;
+            if (zakresY == 0) zakresY = 1;
+
+            int poleX = szer - lewo - prawo;
+            int poleY = wys - gora - dol;
+
+            int ileKresek = 4;
+            for (int i = 0; i <= ileKresek; i++)
+            {
+                double u = i / (double)ileKresek;
+                float x = lewo + (float)(u * poleX);
+                float y = gora + poleY - (float)(u * poleY);
+
+                g.DrawLine(pioroSiatka, x, gora, x, gora + poleY);
+                g.DrawLine(pioroSiatka, lewo, y, lewo + poleX, y);
+
+                string napisX = (minX + u * zakresX).ToString("0.00", CultureInfo.InvariantCulture);
+                string napisY = (minY + u * zakresY).ToString("0.00", CultureInfo.InvariantCulture);
+
+                var rozX = g.MeasureString(napisX, fontOs);
+                var rozY = g.MeasureString(napisY, fontOs);
+                g.DrawString(napisX, fontOs, pedzelTekst, x - rozX.Width / 2, gora + poleY + 4);
+                g.DrawString(napisY, fontOs, pedzelTekst, lewo - rozY.Width - 6, y - rozY.Height / 2);
+            }
+
+            g.DrawLine(pioroOs, lewo, gora, lewo, gora + poleY);
+            g.DrawLine(pioroOs, lewo, gora + poleY, lewo + poleX, gora + poleY);
+            g.DrawString("x1", fontOs, Brushes.Black, lewo + poleX / 2 - 8, wys - 16);
+            g.DrawString("x2", fontOs, Brushes.Black, lewo + 4, gora - 16);
+
+            Color[] kolory =
+            {
+                Color.Red, Color.Blue, Color.Green, Color.Orange,
+                Color.Purple, Color.Brown, Color.Teal, Color.Magenta,
+                Color.DarkGoldenrod, Color.Navy, Color.Crimson, Color.DarkCyan,
+                Color.Olive, Color.DeepPink, Color.SaddleBrown, Color.DarkGreen,
+                Color.SteelBlue, Color.DarkOrange, Color.Indigo, Color.MediumVioletRed
+            };
+
+            for (int s = 0; s < probki.Count; s++)
+            {
+                float px = lewo + (float)((probki[s].X1 - minX) / zakresX * poleX);
+                float py = gora + poleY - (float)((probki[s].X2 - minY) / zakresY * poleY);
+
+                Color kolor = Color.Gray;
+                if (koloruj && s < grupa.Length)
+                    kolor = kolory[grupa[s] % kolory.Length];
+
+                using var pedzel = new SolidBrush(kolor);
+                g.FillEllipse(pedzel, px - 3, py - 3, 6, 6);
+            }
+
+            if (!koloruj)
+                return;
+
+            for (int j = 0; j < srodki.Count; j++)
+            {
+                float px = lewo + (float)((srodki[j].X1 - minX) / zakresX * poleX);
+                float py = gora + poleY - (float)((srodki[j].X2 - minY) / zakresY * poleY);
+                g.FillRectangle(Brushes.Black, px - 4, py - 4, 8, 8);
+            }
+
+            int lx = lewo + poleX + 14;
+            int ly = gora;
+            int ileGrup = srodki.Count;
+            for (int j = 0; j < ileGrup; j++)
+            {
+                using var pedzel = new SolidBrush(kolory[j % kolory.Length]);
+                g.FillEllipse(pedzel, lx, ly + j * 20, 10, 10);
+                g.DrawString("Grupa " + (j + 1), fontOs, pedzelTekst, lx + 16, ly + j * 20 - 2);
+            }
+
+            int ySrodek = ly + ileGrup * 20 + 8;
+            g.FillRectangle(Brushes.Black, lx, ySrodek, 10, 10);
+            g.DrawString("Œrodek", fontOs, pedzelTekst, lx + 16, ySrodek - 2);
+        }
+
+        private void picturePrzed_Paint(object sender, PaintEventArgs e)
+        {
+            Rysuj(e.Graphics, picturePrzed.Width, picturePrzed.Height, "Przed grupowaniem", false);
+        }
+
+        private void picturePo_Paint(object sender, PaintEventArgs e)
+        {
+            Rysuj(e.Graphics, picturePo.Width, picturePo.Height, "Po grupowaniu", jestWynik);
         }
     }
 }
