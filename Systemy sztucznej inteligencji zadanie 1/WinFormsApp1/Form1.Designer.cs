@@ -37,9 +37,15 @@
             buttonStart = new Button();
             picturePrzed = new PictureBox();
             picturePo = new PictureBox();
+            numericIteracje = new NumericUpDown();
+            label3 = new Label();
+            checkBoxStaleIteracje = new CheckBox();
+            numericIteracjev2 = new NumericUpDown();
             ((System.ComponentModel.ISupportInitialize)numericLiczbaGrup).BeginInit();
             ((System.ComponentModel.ISupportInitialize)picturePrzed).BeginInit();
             ((System.ComponentModel.ISupportInitialize)picturePo).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numericIteracje).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)numericIteracjev2).BeginInit();
             SuspendLayout();
             // 
             // label1
@@ -130,11 +136,59 @@
             picturePo.TabIndex = 8;
             picturePo.TabStop = false;
             // 
+            // numericIteracje
+            // 
+            numericIteracje.Enabled = false;
+            numericIteracje.Location = new Point(451, 192);
+            numericIteracje.Maximum = new decimal(new int[] { 100, 0, 0, 0 });
+            numericIteracje.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numericIteracje.Name = "numericIteracje";
+            numericIteracje.Size = new Size(120, 23);
+            numericIteracje.TabIndex = 9;
+            numericIteracje.Value = new decimal(new int[] { 4, 0, 0, 0 });
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.Enabled = false;
+            label3.Location = new Point(563, 174);
+            label3.Name = "label3";
+            label3.Size = new Size(78, 15);
+            label3.TabIndex = 10;
+            label3.Text = "Liczba iteracji";
+            label3.Click += label3_Click;
+            // 
+            // checkBoxStaleIteracje
+            // 
+            checkBoxStaleIteracje.AutoSize = true;
+            checkBoxStaleIteracje.Location = new Point(540, 221);
+            checkBoxStaleIteracje.Name = "checkBoxStaleIteracje";
+            checkBoxStaleIteracje.Size = new Size(122, 19);
+            checkBoxStaleIteracje.TabIndex = 11;
+            checkBoxStaleIteracje.Text = "Stała liczba iteracji";
+            checkBoxStaleIteracje.UseVisualStyleBackColor = true;
+            checkBoxStaleIteracje.CheckedChanged += checkBoxStaleIteracje_CheckedChanged;
+            // 
+            // numericIteracjev2
+            // 
+            numericIteracjev2.Enabled = false;
+            numericIteracjev2.Location = new Point(613, 192);
+            numericIteracjev2.Maximum = new decimal(new int[] { 100, 0, 0, 0 });
+            numericIteracjev2.Minimum = new decimal(new int[] { 1, 0, 0, 0 });
+            numericIteracjev2.Name = "numericIteracjev2";
+            numericIteracjev2.Size = new Size(120, 23);
+            numericIteracjev2.TabIndex = 12;
+            numericIteracjev2.Value = new decimal(new int[] { 10, 0, 0, 0 });
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1198, 669);
+            Controls.Add(numericIteracjev2);
+            Controls.Add(checkBoxStaleIteracje);
+            Controls.Add(label3);
+            Controls.Add(numericIteracje);
             Controls.Add(picturePo);
             Controls.Add(picturePrzed);
             Controls.Add(buttonStart);
@@ -149,6 +203,8 @@
             ((System.ComponentModel.ISupportInitialize)numericLiczbaGrup).EndInit();
             ((System.ComponentModel.ISupportInitialize)picturePrzed).EndInit();
             ((System.ComponentModel.ISupportInitialize)picturePo).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numericIteracje).EndInit();
+            ((System.ComponentModel.ISupportInitialize)numericIteracjev2).EndInit();
             ResumeLayout(false);
             PerformLayout();
 
@@ -165,5 +221,9 @@
         private Button buttonStart;
         private PictureBox picturePrzed;
         private PictureBox picturePo;
+        private NumericUpDown numericIteracje;
+        private Label label3;
+        private CheckBox checkBoxStaleIteracje;
+        private NumericUpDown numericIteracjev2;
     }
 }

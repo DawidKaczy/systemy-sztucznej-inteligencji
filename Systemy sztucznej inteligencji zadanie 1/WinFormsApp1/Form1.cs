@@ -7,7 +7,12 @@ namespace WinFormsApp1
     {
         private int[] grupa = Array.Empty<int>();
         private readonly List<(double X1, double X2)> srodki = new();
+        private int[] grupaLewa = Array.Empty<int>();
+        private readonly List<(double X1, double X2)> srodkiLewe = new();
         private bool jestWynik = false;
+        private bool trybPorownania = false;
+        private int iteracjaLewa = 0;
+        private int iteracjaPrawa = 0;
 
         // Tu program trzyma wczytane punkty (x1, x2)
         private readonly List<(double X1, double X2)> probki = new();
@@ -32,6 +37,10 @@ namespace WinFormsApp1
                 double roznica2 = Math.Abs(a2 - b2);
                 return Math.Max(roznica1, roznica2);
             }
+            else if (comboMiara.Text == "Tylko x1")
+            {
+                return Math.Abs(a1 - b1);
+            }
             else
             {
                 double mink = 2;
@@ -49,6 +58,7 @@ namespace WinFormsApp1
             comboMiara.Items.Add("Manhattan (taksówkowa)");
             comboMiara.Items.Add("Czebyszewa");
             comboMiara.Items.Add("Minkowskiego");
+            comboMiara.Items.Add("Tylko x1");
             comboMiara.SelectedIndex = 0; // od razu wybiera 1 z wybór z comba
             picturePrzed.Paint += picturePrzed_Paint;
             picturePo.Paint += picturePo_Paint;
@@ -89,6 +99,10 @@ namespace WinFormsApp1
                 probki.AddRange(wczytane);
                 labelPlik.Text = $"{Path.GetFileName(dialog.FileName)} ({probki.Count} próbek)";
                 labelPlik.ForeColor = Color.Green;
+                jestWynik = false;
+                trybPorownania = false;
+                picturePrzed.Invalidate();
+                picturePo.Invalidate();
             }
             catch (FormatException)
             {
@@ -96,7 +110,6 @@ namespace WinFormsApp1
             }
         }
 
-        // Czyta plik wiersz po wierszu: "-0.0824,0.9435" -> punkt (-0.0824, 0.9435)
         private static List<(double X1, double X2)> WczytajProbki(string path)
         {
             var wynik = new List<(double X1, double X2)>();
@@ -117,6 +130,73 @@ namespace WinFormsApp1
         {
 
         }
+
+        private void checkBoxStaleIteracje_CheckedChanged(object sender, EventArgs e)
+        {
+            bool wlaczony = checkBoxStaleIteracje.Checked;
+            numericIteracje.Enabled = wlaczony;
+            numericIteracjev2.Enabled = wlaczony;
+            label3.Enabled = wlaczony;
+        }
+
+        private static void ZapiszSnapshot(
+            int[] zrodloGrupa,
+            List<(double X1, double X2)> zrodloSrodki,
+            out int[] docelowaGrupa,
+            List<(double X1, double X2)> doceloweSrodki)
+        {
+            docelowaGrupa = (int[])zrodloGrupa.Clone();
+            doceloweSrodki.Clear();
+            doceloweSrodki.AddRange(zrodloSrodki);
+        }
+
+        private string OpisGrup(int numerIteracji, int[] grupy, List<(double X1, double X2)> srodkiGrup)
+        {
+            string tekst = "Po " + numerIteracji + " iteracjach:\n";
+            int k = srodkiGrup.Count;
+            for (int j = 0; j < k; j++)
+            {
+                int ile = 0;
+                double minX1 = 0, maxX1 = 0, minX2 = 0, maxX2 = 0;
+                bool pierwszy = true;
+
+                for (int s = 0; s < probki.Count; s++)
+                {
+                    if (s >= grupy.Length || grupy[s] != j)
+                        continue;
+
+                    if (pierwszy)
+                    {
+                        minX1 = maxX1 = probki[s].X1;
+                        minX2 = maxX2 = probki[s].X2;
+                        pierwszy = false;
+                    }
+                    else
+                    {
+                        if (probki[s].X1 < minX1) minX1 = probki[s].X1;
+                        if (probki[s].X1 > maxX1) maxX1 = probki[s].X1;
+                        if (probki[s].X2 < minX2) minX2 = probki[s].X2;
+                        if (probki[s].X2 > maxX2) maxX2 = probki[s].X2;
+                    }
+                    ile++;
+                }
+
+                tekst += "Grupa " + (j + 1) + ":\n";
+                tekst += "  Srodek: ("
+                    + srodkiGrup[j].X1.ToString(CultureInfo.InvariantCulture) + ", "
+                    + srodkiGrup[j].X2.ToString(CultureInfo.InvariantCulture) + ")\n";
+                tekst += "  Liczba probek: " + ile + "\n";
+                if (ile > 0)
+                {
+                    tekst += "  x1: min=" + minX1.ToString(CultureInfo.InvariantCulture)
+                        + ", max=" + maxX1.ToString(CultureInfo.InvariantCulture) + "\n";
+                    tekst += "  x2: min=" + minX2.ToString(CultureInfo.InvariantCulture)
+                        + ", max=" + maxX2.ToString(CultureInfo.InvariantCulture) + "\n";
+                }
+            }
+            return tekst + "\n";
+        }
+
         private void buttonStart_Click(object sender, EventArgs e)
         {
             if (probki.Count == 0)
@@ -132,7 +212,17 @@ namespace WinFormsApp1
                 return;
             }
 
-            int ileIteracji = 100;
+            bool staleIteracje = checkBoxStaleIteracje.Checked;
+            int iterLewa = (int)numericIteracje.Value;
+            int iterPrawa = (int)numericIteracjev2.Value;
+            int ileIteracji = staleIteracje ? Math.Max(iterLewa, iterPrawa) : 100;
+
+            if (staleIteracje && iterLewa > iterPrawa)
+            {
+                MessageBox.Show("Lewa liczba iteracji nie moze byc wieksza od prawej.");
+                return;
+            }
+
             Random rnd = new Random();
 
             List<int> wylosowane = new List<int>();
@@ -152,9 +242,19 @@ namespace WinFormsApp1
             }
 
             grupa = new int[probki.Count];
+            int[] staraGrupa = new int[probki.Count];
+            int wykonaneIteracje = 0;
+            grupaLewa = Array.Empty<int>();
+            srodkiLewe.Clear();
+            trybPorownania = false;
 
             for (int iter = 1; iter <= ileIteracji; iter++)
             {
+                wykonaneIteracje = iter;
+
+                for (int s = 0; s < probki.Count; s++)
+                    staraGrupa[s] = grupa[s];
+
                 // 2. przypisz probke do najblizszego srodka
                 for (int s = 0; s < probki.Count; s++)
                 {
@@ -198,14 +298,44 @@ namespace WinFormsApp1
 
                     srodki[j] = (sumaX1 / ile, sumaX2 / ile);
                 }
+
+                if (staleIteracje && iter == iterLewa)
+                {
+                    ZapiszSnapshot(grupa, srodki, out grupaLewa, srodkiLewe);
+                }
+
+                bool zmiana = false;
+                for (int s = 0; s < probki.Count; s++)
+                {
+                    if (grupa[s] != staraGrupa[s])
+                    {
+                        zmiana = true;
+                        break;
+                    }
+                }
+
+                if (!staleIteracje && !zmiana && iter > 1)
+                    break;
             }
 
-            string tekst = "";
-            for (int j = 0; j < k; j++)
+            trybPorownania = staleIteracje && grupaLewa.Length > 0;
+            iteracjaLewa = iterLewa;
+            iteracjaPrawa = wykonaneIteracje;
+
+            string tekst = "Wykonane iteracje: " + wykonaneIteracje + "\n\n";
+            if (trybPorownania)
             {
-                tekst = tekst + "Grupa " + (j + 1) + ": ("
-                    + srodki[j].X1.ToString(CultureInfo.InvariantCulture) + ", "
-                    + srodki[j].X2.ToString(CultureInfo.InvariantCulture) + ")\n";
+                tekst += OpisGrup(iterLewa, grupaLewa, srodkiLewe);
+                tekst += OpisGrup(wykonaneIteracje, grupa, srodki);
+            }
+            else
+            {
+                for (int j = 0; j < k; j++)
+                {
+                    tekst = tekst + "Grupa " + (j + 1) + ": ("
+                        + srodki[j].X1.ToString(CultureInfo.InvariantCulture) + ", "
+                        + srodki[j].X2.ToString(CultureInfo.InvariantCulture) + ")\n";
+                }
             }
 
             // Zapis do pliku csv
@@ -256,7 +386,14 @@ namespace WinFormsApp1
             MessageBox.Show(tekst);
         }
 
-        private void Rysuj(Graphics g, int szer, int wys, string tytul, bool koloruj)
+        private void Rysuj(
+            Graphics g,
+            int szer,
+            int wys,
+            string tytul,
+            bool koloruj,
+            int[] grupy,
+            List<(double X1, double X2)> srodkiGrup)
         {
             g.Clear(Color.White);
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
@@ -337,8 +474,8 @@ namespace WinFormsApp1
                 float py = gora + poleY - (float)((probki[s].X2 - minY) / zakresY * poleY);
 
                 Color kolor = Color.Gray;
-                if (koloruj && s < grupa.Length)
-                    kolor = kolory[grupa[s] % kolory.Length];
+                if (koloruj && s < grupy.Length)
+                    kolor = kolory[grupy[s] % kolory.Length];
 
                 using var pedzel = new SolidBrush(kolor);
                 g.FillEllipse(pedzel, px - 3, py - 3, 6, 6);
@@ -347,16 +484,16 @@ namespace WinFormsApp1
             if (!koloruj)
                 return;
 
-            for (int j = 0; j < srodki.Count; j++)
+            for (int j = 0; j < srodkiGrup.Count; j++)
             {
-                float px = lewo + (float)((srodki[j].X1 - minX) / zakresX * poleX);
-                float py = gora + poleY - (float)((srodki[j].X2 - minY) / zakresY * poleY);
+                float px = lewo + (float)((srodkiGrup[j].X1 - minX) / zakresX * poleX);
+                float py = gora + poleY - (float)((srodkiGrup[j].X2 - minY) / zakresY * poleY);
                 g.FillRectangle(Brushes.Black, px - 4, py - 4, 8, 8);
             }
 
             int lx = lewo + poleX + 14;
             int ly = gora;
-            int ileGrup = srodki.Count;
+            int ileGrup = srodkiGrup.Count;
             for (int j = 0; j < ileGrup; j++)
             {
                 using var pedzel = new SolidBrush(kolory[j % kolory.Length]);
@@ -366,17 +503,54 @@ namespace WinFormsApp1
 
             int ySrodek = ly + ileGrup * 20 + 8;
             g.FillRectangle(Brushes.Black, lx, ySrodek, 10, 10);
-            g.DrawString("Œrodek", fontOs, pedzelTekst, lx + 16, ySrodek - 2);
+            g.DrawString("Srodek", fontOs, pedzelTekst, lx + 16, ySrodek - 2);
         }
 
         private void picturePrzed_Paint(object sender, PaintEventArgs e)
         {
-            Rysuj(e.Graphics, picturePrzed.Width, picturePrzed.Height, "Przed grupowaniem", false);
+            if (trybPorownania)
+            {
+                Rysuj(
+                    e.Graphics,
+                    picturePrzed.Width,
+                    picturePrzed.Height,
+                    "Po " + iteracjaLewa + " iteracjach",
+                    true,
+                    grupaLewa,
+                    srodkiLewe);
+            }
+            else
+            {
+                Rysuj(
+                    e.Graphics,
+                    picturePrzed.Width,
+                    picturePrzed.Height,
+                    "Przed grupowaniem",
+                    false,
+                    grupa,
+                    srodki);
+            }
         }
 
         private void picturePo_Paint(object sender, PaintEventArgs e)
         {
-            Rysuj(e.Graphics, picturePo.Width, picturePo.Height, "Po grupowaniu", jestWynik);
+            string tytul = trybPorownania
+                ? "Po " + iteracjaPrawa + " iteracjach"
+                : "Po grupowaniu";
+
+            Rysuj(
+                e.Graphics,
+                picturePo.Width,
+                picturePo.Height,
+                tytul,
+                jestWynik,
+                grupa,
+                srodki);
+        }
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
