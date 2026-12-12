@@ -34,7 +34,7 @@
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(980, 280);
+            ClientSize = new Size(980, 360);
             Name = "Form1";
             Text = "lab03 - bitmapy";
             Load += Form1_Load;
