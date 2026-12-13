@@ -56,11 +56,22 @@ namespace SSI___lab03
             { 1, 1, 1, 1 }
         };
 
-        private enum Miara { Manhattan, Czebyszew, Euklides }
+        private readonly int[,] tst1Lewo;
 
-        private ComboBox comboTest = null!;
-        private ComboBox comboMiara = null!;
-        private TextBox log = null!;
+        private static int[,] PrzesunWLewo(int[,] bmp)
+        {
+            int h = bmp.GetLength(0);
+            int w = bmp.GetLength(1);
+            var wynik = new int[h, w];
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 1; x < w; x++)
+                    wynik[y, x - 1] = bmp[y, x];
+            }
+            return wynik;
+        }
+
+        private enum Miara { Manhattan, Czebyszew, Euklides }
 
         private static double Odl(int y1, int x1, int y2, int x2, Miara m)
         {
@@ -74,7 +85,6 @@ namespace SSI___lab03
             };
         }
 
-        // suma min. odleglosci kazdego czarnego punktu A do najblizszego czarnego w B
         private static double Niepodobienstwo(int[,] a, int[,] b, Miara m)
         {
             double miara = 0;
@@ -107,55 +117,15 @@ namespace SSI___lab03
 
         public Form1()
         {
+            tst1Lewo = PrzesunWLewo(tst1);
             InitializeComponent();
-            Text = "lab03 - bitmapy";
-
-            var panel = new Panel { Dock = DockStyle.Top, Height = 40 };
-
-            panel.Controls.Add(new Label { Text = "Test", AutoSize = true, Location = new Point(16, 12) });
-            comboTest = new ComboBox
-            {
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(52, 8),
-                Width = 80
-            };
-            comboTest.Items.AddRange(new object[] { "tst1", "tst2", "tst3" });
-            comboTest.SelectedIndexChanged += (_, _) => Przelicz();
-
-            panel.Controls.Add(new Label { Text = "Miara", AutoSize = true, Location = new Point(160, 12) });
-            comboMiara = new ComboBox
-            {
-                DropDownStyle = ComboBoxStyle.DropDownList,
-                Location = new Point(210, 8),
-                Width = 120
-            };
-            comboMiara.Items.AddRange(new object[] { "Manhattan", "Czebyszew", "Euklides" });
-            comboMiara.SelectedIndexChanged += (_, _) => Przelicz();
-
-            panel.Controls.Add(comboTest);
-            panel.Controls.Add(comboMiara);
-
-            log = new TextBox
-            {
-                Dock = DockStyle.Bottom,
-                Multiline = true,
-                ReadOnly = true,
-                Height = 100,
-                Font = new Font("Consolas", 9)
-            };
-            var pb = new PictureBox
-            {
-                Dock = DockStyle.Fill,
-                BackColor = Color.White
-            };
-            pb.Paint += picture_Paint;
-
-            Controls.Add(pb);
-            Controls.Add(log);
-            Controls.Add(panel);
-
             comboTest.SelectedIndex = 1;
             comboMiara.SelectedIndex = 0;
+        }
+
+        private void combo_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            Przelicz();
         }
 
         private void Przelicz()
@@ -167,7 +137,8 @@ namespace SSI___lab03
             {
                 0 => tst1,
                 1 => tst2,
-                _ => tst3
+                2 => tst3,
+                _ => tst1Lewo
             };
             var m = (Miara)comboMiara.SelectedIndex;
             var wzorce = new (string nazwa, int[,] bmp)[] { ("wz1", wz1), ("wz2", wz2), ("wz3", wz3) };
@@ -218,13 +189,14 @@ namespace SSI___lab03
                 ("wz2", wz2),
                 ("wz3", wz3),
                 ("tst1", tst1),
+                ("tst1-lewo", tst1Lewo),
                 ("tst2", tst2),
                 ("tst3", tst3)
             };
 
             using var font = new Font("Segoe UI", 9);
-            int kom = 28;
-            int odstep = 36;
+            int kom = 22;
+            int odstep = 18;
 
             for (int i = 0; i < zestaw.Length; i++)
             {
@@ -256,7 +228,6 @@ namespace SSI___lab03
 
         private void Form1_Load(object sender, EventArgs e)
         {
-
         }
     }
 }
